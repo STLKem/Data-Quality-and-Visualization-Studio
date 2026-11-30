@@ -1,0 +1,4 @@
+ocean_proximity,housing_median_age,median_income
+INLAND,20,3.5
+NEAR BAY,35,5.0,EXTRA
+INLAND,15,2.5
