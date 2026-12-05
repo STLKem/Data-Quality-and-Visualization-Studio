@@ -1,10 +1,11 @@
 import pandas as pd
 
+from plots import make_plot, save_figure
+
 
 # --- 1. Load file ---
 
 def load_csv(path):
-    """Read a CSV. sep=None detects comma or semicolon."""
     try:
         df_original = pd.read_csv(path, sep=None, engine="python")
     except Exception as e:
@@ -58,7 +59,6 @@ def profile(df):
 # --- 3. Quality rules (detect only, do not change data) ---
 
 def find_out_of_range(df, column, min_value, max_value):
-    """Find rows where the column value is outside the range. Does not change the table."""
     mask = (df[column] < min_value) | (df[column] > max_value)
     bad = df[mask]
     print(f"Out of range [{min_value}, {max_value}] in '{column}': {len(bad)}")
@@ -67,7 +67,6 @@ def find_out_of_range(df, column, min_value, max_value):
 
 
 def find_outliers_iqr(df, column, factor=1.5):
-    """Find outliers with the IQR method. Does not change the table."""
     values = pd.to_numeric(df[column], errors="coerce")
     q1 = values.quantile(0.25)
     q3 = values.quantile(0.75)
@@ -237,3 +236,19 @@ if __name__ == "__main__":
     show_audit_log(audit_log)
     save_audit_log(audit_log)
     save_cleaned(df)
+
+    # --- Lab 7: plots via make_plot wrapper ---
+    save_figure(make_plot(df, "histogram", column="median_income"), "plot_hist.png")
+    save_figure(
+        make_plot(df, "scatter", column="median_income", column2="median_house_value"),
+        "plot_scatter.png",
+    )
+    save_figure(make_plot(df, "box", column="housing_median_age"), "plot_box.png")
+    save_figure(
+        make_plot(df, "bar", column="ocean_proximity", column2="median_house_value"),
+        "plot_bar.png",
+    )
+    save_figure(make_plot(df, "correlation"), "plot_corr.png")
+
+    # Example before cleaning:
+    # save_figure(make_plot(df_original, "histogram", column="median_income"), "plot_hist_before.png")
