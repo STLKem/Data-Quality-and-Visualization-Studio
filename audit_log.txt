@@ -1,4 +1,0 @@
-1. Removed exact duplicates: 1. Before 12, after 11
-2. Removed rows with missing values: 4. Before 11, after 7
-3. Removed out of range [1, 52] in 'housing_median_age': 1. Before 7, after 6
-4. Removed IQR outliers in 'median_income': 1. Before 6, after 5

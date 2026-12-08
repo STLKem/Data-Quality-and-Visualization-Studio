@@ -1,5 +1,0 @@
-1. Removed exact duplicates: 3. Before 403, after 400
-2. Removed rows with missing values: 47. Before 400, after 353
-3. Removed out of range [1, 52] in 'housing_median_age': 3. Before 353, after 350
-4. Removed out of range [1, 100000] in 'total_rooms': 1. Before 350, after 349
-5. Removed IQR outliers in 'median_income': 7. Before 349, after 342
