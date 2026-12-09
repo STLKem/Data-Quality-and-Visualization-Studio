@@ -9,7 +9,7 @@ Aplikacja desktopowa (Python + Tkinter), która prowadzi użytkownika od wczytan
 - wykryć wartości poza zakresem i outliery (IQR) bez automatycznego usuwania,
 - wyczyścić dane wybranymi operacjami z dziennikiem zmian,
 - narysować histogram / scatter / box / bar / korelację,
-- zapisać cleaned CSV, audit log oraz wykres (PNG / PDF).
+- zapisać cleaned CSV, audit log oraz wykres (PNG).
 
 ## Wymagania
 
@@ -45,7 +45,7 @@ pytest
 | `app.py` | główne okno GUI |
 | `cleaning_panel.py` | panel czyszczenia |
 | `profile_panel.py` | profil w Treeview |
-| `plot_panel.py` | wykres w oknie + zapis PNG/PDF |
+| `plot_panel.py` | wykres w osobnym oknie + zapis PNG |
 | `gui_helpers.py` | wspólne helpery GUI |
 | `data/` | małe pliki testowe CSV |
 | `tests/` | testy automatyczne pytest |
@@ -76,7 +76,8 @@ pytest
 - walidacja typów kolumn,
 - osobne Column 1 / Column 2 dla scatter i bar,
 - osadzenie w GUI (`FigureCanvasTkAgg`),
-- zapis PNG i PDF.
+- wykres otwiera się w osobnym oknie (bez rozciągania głównego GUI),
+- zapis PNG.
 
 ## Dane testowe
 
@@ -117,7 +118,7 @@ Warning: `boxplot(vert=True)` PendingDeprecationWarning (Matplotlib) — nie wp�
 - [ ] Open `01_comma.csv` i `02_semicolon.csv` — poprawna liczba kolumn
 - [ ] Open `08_bad_row.csv` / pusty plik — messagebox, okno żyje
 - [ ] Find out of range na `05_out_of_range.csv` — pokazuje 2 wiersze wieku, bez zmiany tabeli
-- [ ] Show plot + Save PNG/PDF — pliki otwierają się
+- [ ] Show plot (osobne okno) + Save PNG — plik się otwiera
 - [ ] Save cleaned CSV — ponowne wczytanie działa
 
 ## Znane ograniczenia

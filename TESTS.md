@@ -128,7 +128,7 @@ Automatyczne testy nie klikają Tkinter. Do obrony / oddania:
 3. **Find out of range** (wiek 1–52) — okno z wierszami, liczba wierszy w tabeli bez zmian.
 4. **Remove…** / drop duplicates / missing — audit log rośnie, profil się odświeża.
 5. **Show plot** (histogram, scatter, bar) — wykres w oknie; zły typ kolumny → messagebox.
-6. **Save plot PNG/PDF** oraz **Save cleaned CSV** — pliki otwierają się / wczytują ponownie.
+6. **Show plot** (osobne okno) + **Save PNG** oraz **Save cleaned CSV** — pliki otwierają się / wczytują ponownie.
 7. Zły plik (`08_bad_row.csv`) — błąd, aplikacja nie pada.
 
 ## Jak powtórzyć

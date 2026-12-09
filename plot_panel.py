@@ -1,3 +1,6 @@
+import mpl_setup  # noqa: F401  — before matplotlib
+
+import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 import matplotlib.pyplot as plt
@@ -8,13 +11,14 @@ from plots import make_plot
 
 
 class PlotPanel(ttk.LabelFrame):
-    """Plot type/columns, embed canvas, save PNG/PDF."""
+    """Plot controls; figure opens in a separate window (not stretched in main UI)."""
 
     def __init__(self, parent):
         super().__init__(parent, text="Plot", padding=8)
 
         self.canvas = None
         self.current_fig = None
+        self.plot_window = None
 
         controls = ttk.Frame(self)
         controls.pack(fill="x")
@@ -40,19 +44,14 @@ class PlotPanel(ttk.LabelFrame):
 
         ttk.Button(controls, text="Show plot", command=self.show_plot).pack(side="left", padx=6)
         ttk.Button(controls, text="Save plot PNG", command=self.save_png).pack(side="left", padx=3)
-        ttk.Button(controls, text="Save plot PDF", command=self.save_pdf).pack(side="left", padx=3)
 
         self.hint = ttk.Label(self, text="")
         self.hint.pack(anchor="w")
         self._on_kind_change()
 
-        self.plot_area = ttk.Frame(self)
-        self.plot_area.pack(fill="both", expand=True, pady=4)
-
         self._get_df = lambda: None
 
     def bind_data(self, get_df):
-        """get_df is a function that returns the current DataFrame."""
         self._get_df = get_df
 
     def set_columns(self, columns):
@@ -84,9 +83,13 @@ class PlotPanel(ttk.LabelFrame):
             self.col2.configure(state="disabled")
 
     def clear(self):
-        if self.canvas is not None:
-            self.canvas.get_tk_widget().destroy()
-            self.canvas = None
+        if self.plot_window is not None:
+            try:
+                self.plot_window.destroy()
+            except tk.TclError:
+                pass
+            self.plot_window = None
+        self.canvas = None
         if self.current_fig is not None:
             plt.close(self.current_fig)
             self.current_fig = None
@@ -109,9 +112,23 @@ class PlotPanel(ttk.LabelFrame):
 
         self.clear()
         self.current_fig = fig
-        self.canvas = FigureCanvasTkAgg(fig, master=self.plot_area)
+
+        win = tk.Toplevel(self)
+        win.title(f"Plot: {kind}")
+        win.geometry("780x520")
+        win.minsize(500, 350)
+        self.plot_window = win
+
+        self.canvas = FigureCanvasTkAgg(fig, master=win)
         self.canvas.draw()
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=8, pady=8)
+
+        bottom = ttk.Frame(win, padding=4)
+        bottom.pack(fill="x")
+        ttk.Button(bottom, text="Save PNG", command=self.save_png).pack(side="right", padx=4)
+        ttk.Button(bottom, text="Close", command=self.clear).pack(side="right", padx=4)
+
+        win.protocol("WM_DELETE_WINDOW", self.clear)
 
     def save_png(self):
         if self.current_fig is None:
@@ -126,25 +143,6 @@ class PlotPanel(ttk.LabelFrame):
         if not path:
             return
         path = force_suffix(path, ".png")
-        try:
-            self.current_fig.savefig(path, dpi=120, bbox_inches="tight")
-            messagebox.showinfo("Saved", f"Saved to {path}")
-        except Exception as e:
-            messagebox.showerror("Save error", str(e))
-
-    def save_pdf(self):
-        if self.current_fig is None:
-            messagebox.showwarning("Plot", "Show a plot first.")
-            return
-        path = filedialog.asksaveasfilename(
-            title="Save plot PDF",
-            defaultextension=".pdf",
-            initialfile="plot.pdf",
-            filetypes=[("PDF files", "*.pdf")],
-        )
-        if not path:
-            return
-        path = force_suffix(path, ".pdf")
         try:
             self.current_fig.savefig(path, dpi=120, bbox_inches="tight")
             messagebox.showinfo("Saved", f"Saved to {path}")

@@ -1,26 +1,26 @@
-# Файлы для загрузки
+# Pliki do wczytania
 
-Это грязные CSV. Их не надо править в редакторе. Программа читает файл, работает с копией и пишет результат в другой файл, например `cleaned.csv`.
+To są „brudne” pliki CSV. Nie poprawiaj ich w edytorze. Program wczytuje plik, pracuje na kopii i zapisuje wynik do innego pliku, np. `cleaned.csv`.
 
-Большой California Housing выдаст преподаватель. Эти двенадцать файлов закрывают матрицу тестов из задания: разделитель, пропуски, дубликаты, диапазон, выбросы, текст и константа, битая строка, кодировка, пустой файл.
+Duży zbiór California Housing udostępni prowadząca. Te pliki pokrywają macierz testów z instrukcji: separator, braki, duplikaty, zakres, outliery, tekst i stała, wadliwy wiersz, kodowanie, pusty plik.
 
-Колонки как у жилищного набора: `ocean_proximity`, `housing_median_age`, `total_rooms`, иногда `total_bedrooms`, `median_income`, `median_house_value`. Правило диапазона, которое сюда заложено: возраст дома от 1 до 52 включительно, число комнат строго больше 0. Выбросы считаются методом IQR с коэффициентом 1.5, квантили как в pandas (`interpolation="linear"`).
+Kolumny jak w zbiorze mieszkaniowym: `ocean_proximity`, `housing_median_age`, `total_rooms`, czasem `total_bedrooms`, `median_income`, `median_house_value`. Reguła zakresu przyjęta tutaj: wiek domu od 1 do 52 włącznie, liczba pokoi ściśle większa od 0. Outliery liczone metodą IQR ze współczynnikiem 1.5, kwantyle jak w pandas (`interpolation="linear"`).
 
-Сначала посчитай профиль сам. Числа ниже — сверка.
+Najpierw policz profil samodzielnie. Liczby poniżej służą do sprawdzenia.
 
 ## 01_comma.csv
 
-4 строки, 5 колонок, запятая, пропусков и дубликатов нет. Все четыре графика можно строить: возраст, комнаты, доход и цена — числа, `ocean_proximity` — категории.
+4 wiersze, 5 kolumn, przecinek, bez braków i duplikatów. Można zbudować wszystkie cztery wykresy: wiek, pokoje, dochód i cena to liczby, `ocean_proximity` to kategorie.
 
 ## 02_semicolon.csv
 
-Те же 4 строки и те же значения, разделитель точка с запятой. После правильного чтения форма `(4, 5)`. Если открыть как запятую, получится одна колонка.
+Te same 4 wiersze i te same wartości, separator średnik. Po poprawnym wczytaniu shape `(4, 5)`. Jeśli otworzysz jak przecinek, dostaniesz jedną kolumnę.
 
 ## 03_missing.csv
 
-5 строк, 5 колонок. Пустых ячеек 4, строк с хотя бы одной пустой ячейкой 3.
+5 wierszy, 5 kolumn. Puste komórki: 4. Wiersze z co najmniej jedną pustą komórką: 3.
 
-| Колонка | Пустых |
+| Kolumna | Braki |
 |---|---|
 | ocean_proximity | 1 |
 | housing_median_age | 1 |
@@ -28,77 +28,81 @@
 | median_income | 1 |
 | median_house_value | 1 |
 
-Заполнение по имеющимся значениям:
+Uzupełnianie na podstawie istniejących wartości:
 
-| Колонка | Медиана | Среднее |
+| Kolumna | Mediana | Średnia |
 |---|---|---|
 | housing_median_age | 27.5 | 27.5 |
 | median_income | 3.85 | 3.8 |
 | median_house_value | 230000 | 232500 |
 
-Самое частое значение `ocean_proximity` — `INLAND`. Удаление строк с пустыми ячейками оставляет 2 строки. В отчёте должна быть выбранная стратегия и число затронутых ячеек или строк.
+Najczęstsza wartość `ocean_proximity` to `INLAND`. Usunięcie wierszy z brakami zostawia 2 wiersze. W raporcie powinna być wybrana strategia i liczba zmienionych komórek lub wierszy.
 
 ## 04_duplicates.csv
 
-5 строк. Полный дубликат один: вторая и четвёртая строки совпадают целиком. После удаления полных дубликатов остаётся 4 строки.
+5 wierszy. Pełny duplikat: jeden (drugi i czwarty wiersz są identyczne). Po usunięciu pełnych duplikatów zostają 4 wiersze.
 
-Последняя строка похожа на дубликат, но `median_income` там 5.1, а не 5.0. Её удалять нельзя.
+Ostatni wiersz wygląda podobnie, ale `median_income` ma 5.1, a nie 5.0. Nie wolno go usuwać jako pełnego duplikatu.
 
 ## 05_out_of_range.csv
 
-5 строк, пропусков нет. Файл только показывает нарушения. Пока пользователь не выбрал действие, таблица не меняется.
+5 wierszy, bez braków. Plik tylko pokazuje naruszenia. Dopóki użytkownik nie wybierze akcji, tabela się nie zmienia.
 
-| Правило | Сколько строк | Какие значения |
+| Reguła | Ile wierszy | Jakie wartości |
 |---|---|---|
-| возраст от 1 до 52 | 2 | 0 и 99 |
-| комнаты больше 0 | 1 | −10 |
+| wiek od 1 do 52 | 2 | 0 i 99 |
+| pokoje > 0 | 1 | −10 |
 
-Возраст 52 на границе, это допустимое значение.
+Wiek 52 jest na granicy — to wartość dopuszczalna.
 
 ## 06_outliers.csv
 
-9 строк. По `median_income` квартили Q1 = 3, Q3 = 5, IQR = 2, границы 0 и 8. За границей одно значение: 100.
+9 wierszy. Dla `median_income`: Q1 = 3, Q3 = 5, IQR = 2, granice 0 i 8. Poza granicą jedna wartość: 100.
 
-По `median_house_value` тоже есть выброс: 900000. Остальные колонки по IQR чистые. Имеет смысл прогнать метод по одной выбранной колонке и записать в отчёт, какую колонку смотрел.
+Dla `median_house_value` też jest outlier: 900000. Pozostałe kolumny przy IQR są czyste. Warto uruchomić metodę dla jednej wybranej kolumny i zapisać w raporcie, którą kolumnę sprawdzano.
 
 ## 07_constant_and_text.csv
 
-3 строки, 3 колонки.
+3 wiersze, 3 kolumny.
 
-| Колонка | Уникальных | Тип для графика |
+| Kolumna | Unikalne | Typ pod wykres |
 |---|---|---|
-| ocean_proximity | 1 | текст, гистограмма запрещена |
-| notes | 3 | текст, гистограмма запрещена |
-| median_income | 1 | число, гистограмма разрешена |
+| ocean_proximity | 1 | tekst, histogram zabroniony |
+| notes | 3 | tekst, histogram zabroniony |
+| median_income | 1 | liczba, histogram dozwolony |
 
-Числовая колонка одна, поэтому scatter строить не из чего: программа должна отказать с текстом, а не рисовать пустую фигуру. IQR по `median_income` равен 0, выбросов нет.
+Jest tylko jedna kolumna liczbowa, więc scatter nie ma sensu: program powinien odmówić komunikatem, a nie rysować pustej figury. IQR dla `median_income` wynosi 0, outlierów brak.
 
 ## 08_bad_row.csv
 
-Во второй строке данных четыре поля при трёх колонках в заголовке (`EXTRA`). Чтение с отказом на плохой строке даёт ошибку разбора. Окно после этого остаётся открытым, в сообщении видно, что строка битая.
+W drugim wierszu danych są cztery pola przy trzech kolumnach w nagłówku (`EXTRA`). Odczyt z odmową na złym wierszu daje błąd parsowania. Okno ma zostać otwarte, a komunikat ma wskazywać problem z wierszem.
 
 ## 09_windows1250.csv
 
-Кодировка Windows-1250, не UTF-8. В UTF-8 чтение падает. В Windows-1250 получается 3 строки, районы: Gdańsk, Łódź, Poznań.
+Kodowanie Windows-1250, nie UTF-8. W UTF-8 odczyt się wywala. W Windows-1250 wychodzą 3 wiersze, dzielnice: Gdańsk, Łódź, Poznań.
 
 ## 10_empty.csv
 
-Файл нулевой длины. Чтение должно сообщить, что данных нет, и не закрывать программу.
+Plik zerowej długości. Odczyt ma zgłosić brak danych i nie zamykać programu.
 
 ## 11_header_only.csv
 
-Только заголовок: 0 строк и 5 колонок. Это тоже пустой набор, его нельзя профилировать как обычную таблицу и нельзя рисовать.
+Tylko nagłówek: 0 wierszy i 5 kolumn. To też pusty zbiór — nie profilować jak zwykłą tabelę i nie rysować wykresów.
 
 ## 12_mixed.csv
 
-Общий прогон, 12 строк и 6 колонок. Проблемы разведены по разным строкам.
+Pełny przebieg: 12 wierszy i 6 kolumn. Problemy są rozłożone po różnych wierszach.
 
-- Пустых ячеек 4, в четырёх разных строках: район, спальни, доход, цена дома.
-- Полных дубликатов 1 (первая и пятая строки). После удаления остаётся 11 строк.
-- Уникальных районов без пустого значения: 4 (`INLAND`, `NEAR BAY`, `NEAR OCEAN`, `<1H OCEAN`).
-- Возраст 120 вне диапазона 1–52. Это же значение — единственный выброс по IQR для возраста: Q1 = 20, Q3 = 36.25, верхняя граница 60.625.
-- Доход 80 — единственный выброс по IQR для дохода: Q1 = 3.35, Q3 = 4.35, верхняя граница 5.85.
+- Puste komórki: 4, w czterech różnych wierszach (dzielnica, sypialnie, dochód, cena).
+- Pełnych duplikatów: 1 (pierwszy i piąty wiersz). Po usunięciu zostaje 11 wierszy.
+- Unikalnych dzielnic bez pustej wartości: 4 (`INLAND`, `NEAR BAY`, `NEAR OCEAN`, `<1H OCEAN`).
+- Wiek 120 poza zakresem 1–52. Ta sama wartość to jedyny outlier IQR dla wieku: Q1 = 20, Q3 = 36.25, górna granica 60.625.
+- Dochód 80 — jedyny outlier IQR dla dochodu: Q1 = 3.35, Q3 = 4.35, górna granica 5.85.
 
-Если удалить строки с пропусками и полные дубликаты в любом порядке, останется 7 строк. Числа в журнале при этом разные: «сначала дубликаты» снимает 1 строку из 12, «сначала пропуски» снимает 4 строки из 12. В отчёт пиши фактический порядок.
+Jeśli usuniesz wiersze z brakami i pełne duplikaty w dowolnej kolejności, zostanie 7 wierszy. Liczby w dzienniku będą inne: „najpierw duplikaty” zdejmuje 1 wiersz z 12, „najpierw braki” zdejmuje 4 wiersze z 12. W raporcie wpisz faktyczną kolejność.
 
-Выброс и выход за диапазон в этот автоматический подсчёт не входят. Их судьбу выбираешь отдельно и одной фразой объясняешь, почему значение удалено, обрезано, помечено или оставлено.
+Outlier i wyjście poza zakres nie wchodzą w ten automatyczny rachunek. Ich los wybierasz osobno i jednym zdaniem uzasadniasz, dlaczego wartość usunięto, obcięto, oznaczono albo zostawiono.
+
+## 13_varied_big.csv
+
+Większy plik (~400 wierszy) z małymi i ogromnymi wartościami, brakami i duplikatami — do ręcznego porównania wykresów „przed / po” czyszczeniu.

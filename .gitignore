@@ -234,6 +234,9 @@ plot_*.png
 plot_*.pdf
 plot_*.svg
 
+# Matplotlib local cache (avoids ~/.matplotlib permission errors)
+.mplconfig/
+
 # Local IDE / OS junk
 .idea/
 .vscode/

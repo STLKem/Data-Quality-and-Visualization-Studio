@@ -58,8 +58,22 @@ def profile(df):
 
 # --- 3. Quality rules (detect only, do not change data) ---
 
+def _numeric_column(df, column):
+    """Return numeric Series or raise a clear error for text columns."""
+    if column not in df.columns:
+        raise ValueError(f"Column '{column}' not found")
+    values = pd.to_numeric(df[column], errors="coerce")
+    if values.notna().sum() == 0:
+        raise ValueError(
+            f"Column '{column}' must be numeric for range/IQR checks "
+            f"(got type {df[column].dtype})"
+        )
+    return values
+
+
 def find_out_of_range(df, column, min_value, max_value):
-    mask = (df[column] < min_value) | (df[column] > max_value)
+    values = _numeric_column(df, column)
+    mask = (values < min_value) | (values > max_value)
     bad = df[mask]
     print(f"Out of range [{min_value}, {max_value}] in '{column}': {len(bad)}")
     print(bad)
@@ -67,7 +81,7 @@ def find_out_of_range(df, column, min_value, max_value):
 
 
 def find_outliers_iqr(df, column, factor=1.5):
-    values = pd.to_numeric(df[column], errors="coerce")
+    values = _numeric_column(df, column)
     q1 = values.quantile(0.25)
     q3 = values.quantile(0.75)
     iqr = q3 - q1
@@ -139,7 +153,8 @@ def fill_missing(df, audit_log):
 
 def remove_out_of_range(df, column, min_value, max_value, audit_log):
     before = len(df)
-    mask = (df[column] < min_value) | (df[column] > max_value)
+    values = _numeric_column(df, column)
+    mask = (values < min_value) | (values > max_value)
     df = df[~mask].copy()
     removed = before - len(df)
     message = (
@@ -153,7 +168,7 @@ def remove_out_of_range(df, column, min_value, max_value, audit_log):
 
 def remove_outliers_iqr(df, column, audit_log, factor=1.5):
     before = len(df)
-    values = pd.to_numeric(df[column], errors="coerce")
+    values = _numeric_column(df, column)
     q1 = values.quantile(0.25)
     q3 = values.quantile(0.75)
     iqr = q3 - q1

@@ -53,3 +53,11 @@ def test_mixed_file_age_and_income_outliers():
     income_bad = find_outliers_iqr(df, "median_income")
     assert len(income_bad) == 1
     assert float(income_bad.iloc[0]["median_income"]) == 80.0
+
+
+def test_find_out_of_range_rejects_text_column():
+    import pytest
+
+    _, df = load_csv(DATA / "01_comma.csv")
+    with pytest.raises(ValueError, match="must be numeric"):
+        find_out_of_range(df, "ocean_proximity", 1, 52)

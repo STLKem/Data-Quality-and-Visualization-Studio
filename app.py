@@ -1,3 +1,11 @@
+import sys
+from pathlib import Path
+
+# Allow: python app.py from any working directory
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import mpl_setup  # noqa: F401  — before any matplotlib import
+
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -64,15 +72,27 @@ class App(tk.Tk):
         mid.add(left, weight=1)
         mid.add(right, weight=1)
 
-        ttk.Label(left, text="Preview (first 20 rows)").pack(anchor="w")
-        self.preview = tk.Text(left, height=12, wrap="none")
-        self.preview.pack(fill="both", expand=True)
+        ttk.Label(left, text="Preview (first 100 rows)").pack(anchor="w")
+
+        preview_frame = ttk.Frame(left)
+        preview_frame.pack(fill="both", expand=True)
+
+        self.preview = tk.Text(preview_frame, height=12, wrap="none")
+        preview_y = ttk.Scrollbar(preview_frame, orient="vertical", command=self.preview.yview)
+        preview_x = ttk.Scrollbar(preview_frame, orient="horizontal", command=self.preview.xview)
+        self.preview.configure(yscrollcommand=preview_y.set, xscrollcommand=preview_x.set)
+
+        self.preview.grid(row=0, column=0, sticky="nsew")
+        preview_y.grid(row=0, column=1, sticky="ns")
+        preview_x.grid(row=1, column=0, sticky="ew")
+        preview_frame.rowconfigure(0, weight=1)
+        preview_frame.columnconfigure(0, weight=1)
 
         self.profile = ProfilePanel(right)
         self.profile.pack(fill="both", expand=True)
 
         self.plot_panel = PlotPanel(self)
-        self.plot_panel.pack(fill="both", expand=True, padx=8, pady=4)
+        self.plot_panel.pack(fill="x", padx=8, pady=4)
         self.plot_panel.bind_data(lambda: self.df)
 
         ttk.Label(self, text="Audit log").pack(anchor="w", padx=8)
@@ -96,7 +116,7 @@ class App(tk.Tk):
             self.plot_panel.clear()
             return
 
-        self.preview.insert("1.0", self.df.head(20).to_string())
+        self.preview.insert("1.0", self.df.head(100).to_string())
         self.profile.show(self.df)
 
         cols = list(self.df.columns)
@@ -202,7 +222,11 @@ class App(tk.Tk):
         except ValueError:
             messagebox.showerror("Range", "Min and Max must be numbers.")
             return
-        bad = find_out_of_range(self.df, column, min_value, max_value)
+        try:
+            bad = find_out_of_range(self.df, column, min_value, max_value)
+        except ValueError as e:
+            messagebox.showerror("Range", str(e))
+            return
         show_table_window(
             self,
             f"Out of range [{min_value}, {max_value}] in '{column}'",
@@ -221,7 +245,13 @@ class App(tk.Tk):
         except ValueError:
             messagebox.showerror("Range", "Min and Max must be numbers.")
             return
-        self.df = remove_out_of_range(self.df, column, min_value, max_value, self.audit_log)
+        try:
+            self.df = remove_out_of_range(
+                self.df, column, min_value, max_value, self.audit_log
+            )
+        except ValueError as e:
+            messagebox.showerror("Range", str(e))
+            return
         self._refresh()
 
     def do_find_outliers(self):
@@ -231,7 +261,11 @@ class App(tk.Tk):
         if not column:
             messagebox.showwarning("Column", "Choose a column.")
             return
-        bad = find_outliers_iqr(self.df, column)
+        try:
+            bad = find_outliers_iqr(self.df, column)
+        except ValueError as e:
+            messagebox.showerror("IQR", str(e))
+            return
         show_table_window(self, f"IQR outliers in '{column}'", bad)
 
     def do_remove_outliers(self):
@@ -241,10 +275,20 @@ class App(tk.Tk):
         if not column:
             messagebox.showwarning("Column", "Choose a column.")
             return
-        self.df = remove_outliers_iqr(self.df, column, self.audit_log)
+        try:
+            self.df = remove_outliers_iqr(self.df, column, self.audit_log)
+        except ValueError as e:
+            messagebox.showerror("IQR", str(e))
+            return
         self._refresh()
 
 
 if __name__ == "__main__":
-    app = App()
-    app.mainloop()
+    try:
+        app = App()
+        app.mainloop()
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        input("Press Enter to close...")
